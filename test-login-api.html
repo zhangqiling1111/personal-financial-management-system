@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试登录API</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+        button {
+            background: #409EFF;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        button:hover {
+            background: #66b1ff;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            white-space: pre-wrap;
+        }
+        .success {
+            background: #f0f9ff;
+            border: 1px solid #409EFF;
+            color: #409EFF;
+        }
+        .error {
+            background: #fef0f0;
+            border: 1px solid #f56c6c;
+            color: #f56c6c;
+        }
+    </style>
+</head>
+<body>
+    <h1>测试登录API</h1>
+    <p>这个工具可以直接测试后端登录接口，查看详细的错误信息。</p>
+    
+    <div class="form-group">
+        <label>用户名：</label>
+        <input type="text" id="username" value="admin" placeholder="输入用户名">
+    </div>
+    
+    <div class="form-group">
+        <label>密码：</label>
+        <input type="password" id="password" value="123456" placeholder="输入密码">
+    </div>
+    
+    <button onclick="testLogin()">测试登录</button>
+    
+    <div id="result"></div>
+
+    <script>
+        async function testLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const resultDiv = document.getElementById('result');
+            
+            resultDiv.innerHTML = '正在测试...';
+            resultDiv.className = 'result';
+            
+            try {
+                const response = await fetch('http://localhost:8080/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+                
+                const data = await response.text();
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = '✅ 登录成功！\n\n响应数据：\n' + data;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = '❌ 登录失败（状态码：' + response.status + '）\n\n后端返回的错误信息：\n' + data;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = '❌ 请求失败\n\n错误信息：\n' + error.message + '\n\n可能的原因：\n1. 后端服务未启动\n2. 网络连接问题\n3. CORS跨域问题';
+            }
+        }
+    </script>
+</body>
+</html>
+
